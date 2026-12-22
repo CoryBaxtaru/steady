@@ -18,6 +18,7 @@ import type {
   Settings,
   WeightEntry,
 } from '../types';
+import { daysBetween } from './dates';
 import { buildItems, dayTypeFor } from './plan';
 import { applyOutcome, evaluate, lightTarget, minTarget, rangeBottom, regress } from './progression';
 import { available, blockedTags, lockReason, prevDown, type Ctx, type LockReason } from './selection';
@@ -252,6 +253,18 @@ export function rerunPlacement(state: AppState): AppState {
 
 export function updateSettings(state: AppState, patch: Partial<Settings>): AppState {
   return { ...state, settings: { ...state.settings, ...patch } };
+}
+
+export function markBackup(state: AppState, today: string): AppState {
+  return { ...state, lastBackup: today };
+}
+
+/** True when there are workouts that are not in a backup and it has been a while. */
+export function backupDue(state: AppState, today: string): boolean {
+  const { lastBackup } = state;
+  const unsaved = state.sessions.filter((s) => !lastBackup || s.date > lastBackup);
+  if (unsaved.length === 0) return false;
+  return daysBetween(lastBackup ?? unsaved[0].date, today) >= config.backupReminderDays;
 }
 
 export function dismissNotice(state: AppState, id: string): AppState {

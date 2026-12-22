@@ -73,11 +73,11 @@ Every later `git push` publishes the new version automatically.
 
 ## Add it to your phone's home screen
 
-**iPhone (must be Safari)**
+**iPhone (Safari or Chrome)**
 
-1. Open your app's address in Safari.
+1. Open your app's address in Safari or Chrome.
 2. Tap the **Share** button (the square with an arrow).
-3. Scroll down and tap **Add to Home Screen**, then **Add**.
+3. Scroll down and tap **Add to Home Screen**, then **Add**. If you see **Open as Web App**, leave it on.
 
 **Android (Chrome)**
 
@@ -91,6 +91,7 @@ Things to know:
 
 - **Your data lives in that one icon.** On iPhone the home-screen app has its own storage, separate from Safari, so set up your profile after installing, not before. On iPhone, deleting the icon also deletes the data.
 - **Back up now and then:** Profile → "Save a backup file". "Restore from a backup" brings it back, also on a new phone or a new address.
+- **Don't train in an iPhone browser tab.** iPhone browsers delete what a website saved after about 7 days without a visit ([WebKit's rule](https://webkit.org/tracking-prevention/)). Home-screen apps are exempt. To move over: save a backup in the tab, add the icon, open it, and choose "Restore from a backup" on the first screen.
 - **Updates** arrive by themselves: after you publish a new version, open the app while online and it refreshes to the new version within a few seconds.
 - **iPhone limits:** web apps can't vibrate on iPhone, and the timer beep is usually muted while the phone's silent switch is on. Android does both.
 - The screen stays on during a workout.

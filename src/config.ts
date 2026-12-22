@@ -80,6 +80,9 @@ export const config = {
     /** After this many missed days the next workout is a hard day again. */
     restartAfterMissedDays: 2,
   },
+
+  /** Remind to save a backup file when the last one is this many days old. */
+  backupReminderDays: 7,
 };
 
 export type Config = typeof config;

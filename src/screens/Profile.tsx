@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
+import { BackupButton, RestoreButton } from '../components/DataSafety';
 import { Icon } from '../components/Icon';
 import { BodyFields, EquipmentFields, TestFields, draftOf, profileOf, type Draft } from '../components/ProfileFields';
 import { Segmented, Sheet, Switch, toast } from '../components/ui';
@@ -6,7 +7,7 @@ import { config } from '../config';
 import { dateKey } from '../logic/dates';
 import { rerunPlacement, updateProfile, updateSettings } from '../logic/engine';
 import { blockedTags, bmi } from '../logic/selection';
-import { exportJson, getState, importJson, resetAll, update, useAppState } from '../store';
+import { getState, resetAll, update, useAppState } from '../store';
 
 export function Profile() {
   const state = useAppState();
@@ -14,7 +15,6 @@ export function Profile() {
   const [draft, setDraft] = useState<Draft>(() => draftOf(profile));
   const [formKey, setFormKey] = useState(0);
   const [confirm, setConfirm] = useState<'reset' | 'replace' | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
 
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
   const next = profileOf(draft);
@@ -28,25 +28,10 @@ export function Profile() {
     toast('Profile saved');
   };
 
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([exportJson()], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `steady-backup-${dateKey()}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const upload = async (file: File | undefined) => {
-    if (!file) return;
-    const ok = importJson(await file.text());
-    toast(ok ? 'Backup restored' : "That file isn't a Steady backup");
-    if (ok) {
-      // Show the restored values in the form.
-      const restored = getState().profile;
-      if (restored) setDraft(draftOf(restored));
-      setFormKey((k) => k + 1);
-    }
+  const showRestored = () => {
+    const restored = getState().profile;
+    if (restored) setDraft(draftOf(restored));
+    setFormKey((k) => k + 1);
   };
 
   return (
@@ -124,27 +109,11 @@ export function Profile() {
           <h2 className="title">Your data</h2>
         </div>
         <p className="small muted" style={{ marginBottom: 12 }}>
-          Everything is stored on this phone only. Save a backup now and then: clearing your browser data, or deleting the app on an iPhone, erases it.
+          Everything is stored on this phone only. Save a backup now and then: clearing your browser data, or deleting the app on an iPhone, erases it. In an iPhone browser tab it is also erased after about 7 days without a visit, so use the home-screen app.
         </p>
         <div className="stack">
-          <button className="btn btn-block" onClick={download}>
-            <Icon name="export" />
-            Save a backup file
-          </button>
-          <button className="btn btn-block" onClick={() => fileRef.current?.click()}>
-            <Icon name="import" />
-            Restore from a backup
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/json,.json"
-            hidden
-            onChange={(e) => {
-              void upload(e.target.files?.[0]);
-              e.target.value = '';
-            }}
-          />
+          <BackupButton />
+          <RestoreButton onRestored={showRestored} />
           <button className="btn btn-block btn-danger" onClick={() => setConfirm('reset')}>
             <Icon name="trash" />
             Erase everything

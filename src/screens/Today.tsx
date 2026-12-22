@@ -1,11 +1,13 @@
 import { useState } from 'react';
+import { BackupReminder, InstallNotice } from '../components/DataSafety';
 import { Icon } from '../components/Icon';
 import { Rhythm } from '../components/Rhythm';
 import { WeighIn } from '../components/WeighIn';
 import { exercise } from '../data/exercises';
 import { amount, duration, kg, perLabel, prescription } from '../lib/format';
+import { dataAtRisk } from '../lib/platform';
 import { dateKey, daysBetween, formatDay } from '../logic/dates';
-import { dismissNotice } from '../logic/engine';
+import { backupDue, dismissNotice } from '../logic/engine';
 import { buildItems, dayTypeFor, estimateMinutes } from '../logic/plan';
 import { currentStreak } from '../logic/stats';
 import { update, useAppState } from '../store';
@@ -65,6 +67,8 @@ export function Today({ onStart, onOpenExercise }: { onStart: () => void; onOpen
       </header>
 
       <Rhythm sessions={state.sessions} today={today} />
+
+      {dataAtRisk() ? <InstallNotice hasData /> : backupDue(state, today) && <BackupReminder />}
 
       {state.notices.map((n) => (
         <div key={n.id} className={n.tone === 'good' ? 'notice' : 'notice info'} role="status">

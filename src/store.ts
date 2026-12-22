@@ -44,6 +44,7 @@ function sanitize(raw: unknown): AppState | null {
     weights: list(data.weights).filter((w) => typeof w.date === 'string' && typeof w.kg === 'number'),
     notices: list(data.notices),
     active,
+    ...(typeof data.lastBackup === 'string' ? { lastBackup: data.lastBackup } : {}),
   };
   // Exercises may have been renamed or removed since the data was saved.
   if (state.profile) state.chains = ensureChains(state.chains, state.profile).chains;
@@ -102,8 +103,9 @@ export function useAppState(): AppState {
   return useSyncExternalStore(subscribe, getState);
 }
 
-export function exportJson(): string {
-  return JSON.stringify(state, null, 2);
+/** The backup records its own date, so a restored app doesn't ask for a new one right away. */
+export function exportJson(today: string): string {
+  return JSON.stringify({ ...state, lastBackup: today }, null, 2);
 }
 
 export function importJson(text: string): boolean {

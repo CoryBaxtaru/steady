@@ -3,12 +3,14 @@ import { EXERCISES, chainOf, exercise } from '../data/exercises';
 import { ILLUSTRATIONS } from '../data/illustrations';
 import type { AppState, ChainState, Profile, Session, WorkoutItem } from '../types';
 import {
+  backupDue,
   completeSetup,
   ctxOf,
   finishWorkout,
   initialState,
   logSet,
   logWeight,
+  markBackup,
   setFeedback,
   startWorkout,
   swapEasier,
@@ -288,6 +290,20 @@ describe('whole workouts', () => {
     const out = finishWorkout(state, 10);
     expect(out.sessionId).toBeNull();
     expect(out.state.sessions).toHaveLength(0);
+  });
+});
+
+describe('backup reminder', () => {
+  it('asks once workouts have gone a week without a backup', () => {
+    let state = setup(heavy);
+    expect(backupDue(state, '2026-03-01')).toBe(false); // nothing to lose yet
+    state = runWorkout(state, '2026-01-05', (it) => it.target);
+    expect(backupDue(state, '2026-01-11')).toBe(false);
+    expect(backupDue(state, '2026-01-12')).toBe(true);
+    state = markBackup(state, '2026-01-12');
+    expect(backupDue(state, '2026-03-01')).toBe(false); // everything is in the backup
+    state = runWorkout(state, '2026-01-13', (it) => it.target);
+    expect(backupDue(state, '2026-01-19')).toBe(true);
   });
 });
 

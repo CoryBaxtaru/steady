@@ -145,4 +145,6 @@ export interface AppState {
   active: ActiveWorkout | null;
   notices: Notice[];
   settings: Settings;
+  /** Date of the last backup file, if any. */
+  lastBackup?: string;
 }

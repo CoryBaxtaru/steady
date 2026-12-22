@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { BodyFields, EquipmentFields, TestFields, bodyValid, emptyDraft, profileOf, testValid, type Draft } from '../components/ProfileFields';
+import { InstallNotice, RestoreButton } from '../components/DataSafety';
+import { dataAtRisk } from '../lib/platform';
 import { dateKey } from '../logic/dates';
 import { completeSetup } from '../logic/engine';
 import { update } from '../store';
@@ -53,8 +55,16 @@ export function Setup() {
         <p className="muted">{STEPS[step].text}</p>
       </header>
 
+      {step === 0 && dataAtRisk() && <InstallNotice hasData={false} />}
+
       {/* Each step keeps its own inputs mounted only while shown; the draft holds the values. */}
       {step === 0 && <BodyFields key="body" draft={draft} set={set} />}
+      {step === 0 && (
+        <div className="stack">
+          <p className="small muted">Used Steady before?</p>
+          <RestoreButton />
+        </div>
+      )}
       {step === 1 && <EquipmentFields key="equipment" draft={draft} set={set} />}
       {step === 2 && <TestFields key="test" draft={draft} set={set} />}
 
